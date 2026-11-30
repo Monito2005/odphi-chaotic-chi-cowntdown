@@ -18,4 +18,45 @@
     white-space: nowrap;
   }
 }
-</style></head><body><main><div class="flyer"><img alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.floor((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script></body></html>
+
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0000000c 2px 3px),linear-gradient(180deg,transparent 10%,#00000014 50%,transparent 90%) 0 -18vh/100% 18vh no-repeat;animation:crt-refresh 7s linear infinite}
+body.tv-off{background:#000}
+body.tv-off::after{display:none}
+body.tv-off main{background:#fff;animation:tv-shutoff .72s ease-in forwards}
+@keyframes crt-refresh{to{background-position:0 0,0 118vh}}
+@keyframes tv-shutoff{0%{transform:scale(1);opacity:1}55%{transform:scale(1,.006);opacity:1}82%{transform:scale(.025,.006);opacity:1}100%{transform:scale(0);opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}body.tv-off main{animation:none;visibility:hidden}}
+</style></head><body><main><div class="flyer"><img alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.floor((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script><audio id="stroll-audio" hidden preload="metadata"></audio>
+<script>
+const music = document.getElementById('stroll-audio');
+const audioParts = 6;
+let currentPart = 1;
+function startMusic() {
+  if (Date.now() < deadline) music.play().catch(() => {});
+}
+function loadPart() {
+  music.src = 'stroll-part-' + currentPart + '.m4a';
+  startMusic();
+}
+music.addEventListener('ended', () => {
+  currentPart = currentPart % audioParts + 1;
+  loadPart();
+});
+music.addEventListener('playing', () => {
+  document.removeEventListener('click', startMusic);
+  document.removeEventListener('keydown', startMusic);
+}, { once: true });
+function shutOffTV() {
+  document.body.classList.add('tv-off');
+  music.pause();
+}
+const tvDelay = deadline - Date.now();
+if (tvDelay > 0) {
+  setTimeout(shutOffTV, tvDelay);
+  document.addEventListener('click', startMusic);
+  document.addEventListener('keydown', startMusic);
+  loadPart();
+} else {
+  shutOffTV();
+}
+</script></body></html>
