@@ -29,6 +29,7 @@ body.tv-off main{background:#fff;animation:tv-shutoff .72s ease-in forwards}
 </style></head><body><main><div class="flyer"><img alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.floor((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script><audio id="stroll-audio" hidden preload="metadata"></audio>
 <script>
 const music = document.getElementById('stroll-audio');
+music.volume = 0.5;
 const audioParts = 6;
 let currentPart = 1;
 function startMusic() {
