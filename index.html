@@ -163,8 +163,17 @@ function playNext() {
   if (music.getAttribute('src') !== nextTrack) music.src = nextTrack;
   startMusic();
 }
+function retryWhenVisible() {
+  if (!document.hidden && music.paused) startMusic();
+}
+function startOnMouseDown(event) {
+  if (event.pointerType === 'mouse') startMusic();
+}
 music.addEventListener('ended', playNext);
 music.addEventListener('playing', () => {
+  music.autoplay = false;
+  document.removeEventListener('visibilitychange', retryWhenVisible);
+  document.removeEventListener('pointerdown', startOnMouseDown);
   document.removeEventListener('pointerup', startMusic);
   document.removeEventListener('click', startMusic);
   document.removeEventListener('keydown', startMusic);
@@ -178,9 +187,12 @@ if (tvDelay > 0) {
   setTimeout(shutOffTV, tvDelay);
   document.addEventListener('click', enableVisualizer);
   document.addEventListener('keydown', enableVisualizer);
+  document.addEventListener('visibilitychange', retryWhenVisible);
+  document.addEventListener('pointerdown', startOnMouseDown);
   document.addEventListener('pointerup', startMusic);
   document.addEventListener('click', startMusic);
   document.addEventListener('keydown', startMusic);
+  music.autoplay = true;
   playNext();
 } else {
   shutOffTV();
