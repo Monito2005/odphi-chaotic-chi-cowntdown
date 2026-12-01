@@ -54,6 +54,10 @@ body.tv-off main{background:#fff;animation:tv-shutoff .72s ease-in forwards}
   opacity: var(--hoodie-halo, 0);
   mix-blend-mode: screen;
 }
+@media (max-width: 600px) {
+  .flyer .beat-figure, .flyer .hoodie-halo { display: none; }
+  .flyer .flyer-base { filter: saturate(var(--mobile-hoodie-red, 1)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .flyer .beat-figure, .flyer .beat-heading, .flyer .beat-caption, #timer { transform: none; }
 }
@@ -103,6 +107,7 @@ function enableVisualizer() {
     punch = Math.max(beat, punch * 0.76);
     flyer.style.setProperty('--hoodie-light', (1 + glow * 1.5).toFixed(3));
     flyer.style.setProperty('--hoodie-red', (1 + glow * 2.0).toFixed(3));
+    flyer.style.setProperty('--mobile-hoodie-red', (1 + glow * 0.55).toFixed(3));
     flyer.style.setProperty('--hoodie-halo', (glow * 0.7).toFixed(3));
     flyer.style.setProperty('--figure-scale', (1 + punch * 0.01).toFixed(3));
     flyer.style.setProperty('--text-bounce', (-punch * 1.25).toFixed(2) + 'px');
