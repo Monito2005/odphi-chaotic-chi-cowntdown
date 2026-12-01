@@ -26,11 +26,92 @@ body.tv-off main{background:#fff;animation:tv-shutoff .72s ease-in forwards}
 @keyframes crt-refresh{to{background-position:0 0,0 118vh}}
 @keyframes tv-shutoff{0%{transform:scale(1);opacity:1}55%{transform:scale(1,.006);opacity:1}82%{transform:scale(.025,.006);opacity:1}100%{transform:scale(0);opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){body::after{animation:none}body.tv-off main{animation:none;visibility:hidden}}
-</style></head><body><main><div class="flyer"><img alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.floor((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
+
+.flyer .flyer-base {
+  mask-image: linear-gradient(to bottom, #000 9%, transparent 9% 18%, #000 18% 58%, transparent 58% 76%, #000 76%);
+}
+.flyer .beat-heading,
+.flyer .beat-caption {
+  pointer-events: none;
+  transform: translateY(var(--text-bounce, 0px));
+}
+.flyer .beat-heading { clip-path: inset(9% 0 82%); }
+.flyer .beat-caption { clip-path: inset(58% 0 24%); }
+#timer { transform: translateY(var(--timer-bounce, 0px)); }
+
+.flyer .beat-figure {
+  pointer-events: none;
+  clip-path: polygon(26% 51%, 26% 47%, 29% 44%, 34% 42%, 37% 40%, 38% 37%, 37% 36%, 37% 34%, 40% 29%, 44% 24%, 47% 21.5%, 49% 21.5%, 54% 24%, 58% 27%, 62% 31%, 62% 35%, 66% 37%, 73.8% 39%, 73.8% 51%, 68% 52%, 68% 54%, 28% 54%);
+  transform-origin: 50% 43%;
+  transform: scale(var(--figure-scale, 1));
+  filter: brightness(var(--hoodie-light, 1)) saturate(var(--hoodie-red, 1));
+}
+.flyer .hoodie-halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 23% 20% at 49% 35%, #ff173f66, #ff173f00);
+  opacity: var(--hoodie-halo, 0);
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flyer .beat-figure, .flyer .beat-heading, .flyer .beat-caption, #timer { transform: none; }
+}
+</style></head><body><main><div class="flyer"><img class="flyer-base" alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"><img class="beat-heading" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-caption" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-figure" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><div class="hoodie-halo" aria-hidden="true"></div></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.floor((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
 <audio id="stroll-audio" hidden preload="auto"></audio>
 <script>
 const music = document.getElementById('stroll-audio');
 music.volume = 0.5;
+const flyer = document.querySelector('.flyer');
+const timer = document.getElementById('timer');
+let audioContext;
+
+function enableVisualizer() {
+  if (Date.now() >= deadline) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  if (audioContext) {
+    if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+    return;
+  }
+
+  audioContext = new AudioContext();
+  audioContext.resume().catch(() => {});
+  const analyser = audioContext.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.55;
+  audioContext.createMediaElementSource(music).connect(analyser);
+  analyser.connect(audioContext.destination);
+
+  const spectrum = new Uint8Array(analyser.frequencyBinCount);
+  const hzPerBin = audioContext.sampleRate / analyser.fftSize;
+  const firstBin = Math.max(1, Math.ceil(42 / hzPerBin));
+  const lastBin = Math.floor(145 / hzPerBin);
+  let baseline = 0;
+  let glow = 0;
+  let punch = 0;
+
+  function renderBeat() {
+    if (Date.now() >= deadline) return;
+    analyser.getByteFrequencyData(spectrum);
+    let sum = 0;
+    for (let bin = firstBin; bin <= lastBin; bin++) sum += spectrum[bin];
+    const bass = music.paused ? 0 : sum / ((lastBin - firstBin + 1) * 255);
+    baseline += (bass - baseline) * 0.045;
+    const beat = Math.min(1, Math.max(0, (bass - baseline - 0.025) * 5));
+    glow += (Math.min(1, bass * 0.42 + beat * 0.85) - glow) * (beat > glow ? 0.52 : 0.18);
+    punch = Math.max(beat, punch * 0.76);
+    flyer.style.setProperty('--hoodie-light', (1 + glow * 1.5).toFixed(3));
+    flyer.style.setProperty('--hoodie-red', (1 + glow * 2.0).toFixed(3));
+    flyer.style.setProperty('--hoodie-halo', (glow * 0.7).toFixed(3));
+    flyer.style.setProperty('--figure-scale', (1 + punch * 0.01).toFixed(3));
+    flyer.style.setProperty('--text-bounce', (-punch * 1.25).toFixed(2) + 'px');
+    timer.style.setProperty('--timer-bounce', (-punch * 0.75).toFixed(2) + 'px');
+    requestAnimationFrame(renderBeat);
+  }
+  requestAnimationFrame(renderBeat);
+}
+
 const opener = 'i-bet-u-wont.mp3';
 const remainingTracks = [
   'daddy-stroke.mp3',
@@ -73,6 +154,8 @@ function shutOffTV() {
 const tvDelay = deadline - Date.now();
 if (tvDelay > 0) {
   setTimeout(shutOffTV, tvDelay);
+  document.addEventListener('click', enableVisualizer);
+  document.addEventListener('keydown', enableVisualizer);
   document.addEventListener('pointerup', startMusic);
   document.addEventListener('click', startMusic);
   document.addEventListener('keydown', startMusic);
