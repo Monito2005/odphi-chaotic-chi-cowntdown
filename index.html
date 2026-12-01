@@ -67,7 +67,43 @@ body.tv-off main{background:#fff;animation:tv-shutoff .72s ease-in forwards}
 @media (prefers-reduced-motion: reduce) {
   .flyer .beat-figure, .flyer .beat-heading, .flyer .beat-caption, #timer { transform: none; }
 }
-</style></head><body><audio id="stroll-audio" hidden preload="auto" src="i-bet-u-wont.mp3"></audio><main><div class="flyer"><img class="flyer-base" alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"><img class="beat-heading" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-caption" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-figure" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><picture><source media="(max-width: 600px)" srcset="mobile-hoodie.png"><img class="beat-figure mobile-beat-figure" alt="" aria-hidden="true" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="1080" height="1350"></picture><div class="hoodie-halo" aria-hidden="true"></div></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.floor((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
+
+/* The signal tears before the tube loses power. */
+body.tv-off main {
+  animation: crt-signal-failure .92s steps(2, end) forwards;
+}
+body.tv-off::after {
+  display: block;
+  opacity: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #0009 3px 5px),
+              linear-gradient(180deg, transparent 35%, #b8e8ff44 49%, #fff9 50%, transparent 54%);
+  animation: crt-noise-burst .70s steps(2, end) forwards;
+}
+@keyframes crt-signal-failure {
+  0%   { transform: none; }
+  9%   { transform: translate(-1.6vw, 1vh) skewX(-4deg) scale(1.04); }
+  17%  { transform: translate(1.3vw, -2vh) skewX(6deg) scaleY(.92); }
+  25%  { transform: translateY(5vh) scaleY(1.13); }
+  34%  { transform: translate(2vw, -4vh) skewX(-9deg) scaleY(.76); }
+  43%  { transform: translate(-2vw, 2vh) skewX(3deg) scaleY(.47); }
+  51%  { transform: translateY(-1vh) scale(1.05,.65); }
+  64%  { transform: scale(1.05,.007); opacity: 1; }
+  77%  { transform: scale(.86,.004); opacity: 1; }
+  91%  { transform: scale(.012,.004); opacity: .9; }
+  100% { transform: scale(0); opacity: 0; visibility: hidden; }
+}
+@keyframes crt-noise-burst {
+  0%, 100% { opacity: 0; }
+  15% { opacity: .55; transform: translateY(-12vh); }
+  38% { opacity: .32; transform: translateY(14vh); }
+  59% { opacity: .52; transform: translateY(-6vh); }
+  78% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tv-off main { animation: none; visibility: hidden; }
+  body.tv-off::after { display: none; animation: none; }
+}
+</style></head><body><audio id="stroll-audio" hidden preload="auto"></audio><main><div class="flyer"><img class="flyer-base" alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"><img class="beat-heading" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-caption" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-figure" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><picture><source media="(max-width: 600px)" srcset="mobile-hoodie.png"><img class="beat-figure mobile-beat-figure" alt="" aria-hidden="true" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="1080" height="1350"></picture><div class="hoodie-halo" aria-hidden="true"></div></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.ceil((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
 
 <script>
 const music = document.getElementById('stroll-audio');
@@ -76,8 +112,12 @@ music.volume = playbackVolume;
 const flyer = document.querySelector('.flyer');
 const timer = document.getElementById('timer');
 let audioContext;
+let shutdownFilter;
+let shutdownDrive;
+let shutdownGain;
+let distortionCurve;
 
-function enableVisualizer() {
+function enableVisualizer(event) {
   if (Date.now() >= deadline) return;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
@@ -86,20 +126,31 @@ function enableVisualizer() {
     return;
   }
 
-  audioContext = new AudioContext();
+  const context = new AudioContext();
+  if (event?.type === 'playing' && context.state !== 'running') {
+    context.close().catch(() => {});
+    return;
+  }
+  audioContext = context;
   audioContext.resume().catch(() => {});
   const analyser = audioContext.createAnalyser();
   analyser.fftSize = 2048;
   analyser.smoothingTimeConstant = 0.55;
   audioContext.createMediaElementSource(music).connect(analyser);
-  if (music.volume === playbackVolume) {
-    analyser.connect(audioContext.destination);
-  } else {
-    const gain = audioContext.createGain();
-    gain.gain.value = playbackVolume;
-    analyser.connect(gain);
-    gain.connect(audioContext.destination);
-  }
+  shutdownFilter = audioContext.createBiquadFilter();
+  shutdownFilter.type = 'lowpass';
+  shutdownFilter.frequency.value = Math.min(20000, audioContext.sampleRate / 2);
+  shutdownDrive = audioContext.createWaveShaper();
+  distortionCurve = Float32Array.from({ length: 1024 }, (_, i) => {
+    const sample = i * 2 / 1023 - 1;
+    return Math.round(Math.tanh(sample * 4) * 11) / 11;
+  });
+  shutdownGain = audioContext.createGain();
+  shutdownGain.gain.value = music.volume === playbackVolume ? 1 : playbackVolume;
+  analyser.connect(shutdownFilter);
+  shutdownFilter.connect(shutdownDrive);
+  shutdownDrive.connect(shutdownGain);
+  shutdownGain.connect(audioContext.destination);
 
   const spectrum = new Uint8Array(analyser.frequencyBinCount);
   const hzPerBin = audioContext.sampleRate / analyser.fftSize;
@@ -143,23 +194,43 @@ const remainingTracks = [
   'down-4-my-ns.mp3',
 ];
 
-function playlistCycle() {
-  const shuffled = remainingTracks.slice();
+function playlistCycle(first) {
+  const shuffled = [opener, ...remainingTracks].filter(track => track !== first);
   for (let index = shuffled.length - 1; index > 0; index--) {
     const pick = Math.floor(Math.random() * (index + 1));
     [shuffled[index], shuffled[pick]] = [shuffled[pick], shuffled[index]];
   }
-  return [opener, ...shuffled];
+  return [first, ...shuffled];
 }
 
-let queue = playlistCycle();
+function firstTrackForVisit() {
+  try {
+    const key = 'countdown-last-opener';
+    const previous = localStorage.getItem(key);
+    const options = remainingTracks.filter(track => track !== previous);
+    const first = previous ? options[Math.floor(Math.random() * options.length)] : opener;
+    localStorage.setItem(key, first);
+    return first;
+  } catch {
+    return opener;
+  }
+}
+
+const visitOpener = firstTrackForVisit();
+let queue = playlistCycle(visitOpener);
+let lastTrack;
 function startMusic() {
   if (Date.now() < deadline) music.play().catch(() => {});
 }
 function playNext() {
   if (Date.now() >= deadline) return;
-  if (queue.length === 0) queue = playlistCycle();
+  if (queue.length === 0) {
+    const possibleOpeners = [opener, ...remainingTracks].filter(track => track !== lastTrack);
+    const first = possibleOpeners[Math.floor(Math.random() * possibleOpeners.length)];
+    queue = playlistCycle(first);
+  }
   const nextTrack = queue.shift();
+  lastTrack = nextTrack;
   if (music.getAttribute('src') !== nextTrack) music.src = nextTrack;
   startMusic();
 }
@@ -170,7 +241,8 @@ function startOnMouseDown(event) {
   if (event.pointerType === 'mouse') startMusic();
 }
 music.addEventListener('ended', playNext);
-music.addEventListener('playing', () => {
+music.addEventListener('playing', event => {
+  enableVisualizer(event);
   music.autoplay = false;
   document.removeEventListener('visibilitychange', retryWhenVisible);
   document.removeEventListener('pointerdown', startOnMouseDown);
@@ -181,7 +253,25 @@ music.addEventListener('playing', () => {
 function shutOffTV() {
   document.body.classList.add('tv-off');
   music.autoplay = false;
-  music.pause();
+  if (music.paused || audioContext?.state !== 'running' || !shutdownGain) {
+    music.pause();
+    return;
+  }
+
+  const now = audioContext.currentTime;
+  const level = shutdownGain.gain.value;
+  const gain = shutdownGain.gain;
+  const cutoff = shutdownFilter.frequency;
+  shutdownDrive.curve = distortionCurve;
+  cutoff.setValueAtTime(3200, now);
+  cutoff.exponentialRampToValueAtTime(310, now + .64);
+  gain.setValueAtTime(level * .6, now);
+  for (const [time, amount] of [[.085, .03], [.12, .57], [.205, .025], [.245, .5], [.34, .02], [.385, .35], [.51, .015], [.56, .25]]) {
+    gain.setTargetAtTime(level * amount, now + time, .006);
+  }
+  gain.setTargetAtTime(0, now + .68, .01);
+  gain.setValueAtTime(0, now + .84);
+  setTimeout(() => music.pause(), 920);
 }
 const tvDelay = deadline - Date.now();
 if (tvDelay > 0) {
