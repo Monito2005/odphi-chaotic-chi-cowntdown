@@ -180,6 +180,7 @@ music.addEventListener('playing', () => {
 }, { once: true });
 function shutOffTV() {
   document.body.classList.add('tv-off');
+  music.autoplay = false;
   music.pause();
 }
 const tvDelay = deadline - Date.now();
