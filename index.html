@@ -55,8 +55,13 @@ body.tv-off main{background:#fff;animation:tv-shutoff .72s ease-in forwards}
   mix-blend-mode: screen;
 }
 @media (max-width: 600px) {
-  .flyer .beat-figure, .flyer .hoodie-halo { display: none; }
-  .flyer .flyer-base { filter: saturate(var(--mobile-hoodie-red, 1)); }
+  .flyer .beat-figure {
+    visibility: hidden;
+    clip-path: none;
+    transform: scale(var(--mobile-figure-scale, 1));
+  }
+  .flyer .beat-figure.mobile-cutout { visibility: visible; }
+  .flyer .hoodie-halo { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flyer .beat-figure, .flyer .beat-heading, .flyer .beat-caption, #timer { transform: none; }
@@ -68,6 +73,48 @@ const music = document.getElementById('stroll-audio');
 music.volume = 0.5;
 const flyer = document.querySelector('.flyer');
 const timer = document.getElementById('timer');
+const mobileLayout = window.matchMedia('(max-width: 600px)');
+const artwork = flyer.querySelector('.flyer-base');
+const figure = flyer.querySelector('.beat-figure');
+const originalFigure = figure.getAttribute('src');
+let mobileCutout;
+
+function prepareMobileFigure() {
+  if (!mobileLayout.matches) {
+    if (figure.classList.contains('mobile-cutout')) {
+      figure.classList.remove('mobile-cutout');
+      figure.src = originalFigure;
+    }
+    return;
+  }
+  if (!artwork.naturalWidth) return;
+  if (!mobileCutout) {
+    const canvas = document.createElement('canvas');
+    canvas.width = artwork.naturalWidth;
+    canvas.height = artwork.naturalHeight;
+    const context = canvas.getContext('2d');
+    const x = Math.floor(canvas.width * 0.25);
+    const y = Math.floor(canvas.height * 0.20);
+    const width = Math.ceil(canvas.width * 0.50);
+    const height = Math.ceil(canvas.height * 0.35);
+    context.drawImage(artwork, x, y, width, height, x, y, width, height);
+    const pixels = context.getImageData(x, y, width, height);
+    for (let index = 0; index < pixels.data.length; index += 4) {
+      const darkest = Math.min(pixels.data[index], pixels.data[index + 1], pixels.data[index + 2]);
+      const alpha = Math.min(1, Math.max(0, (243 - darkest) / 55));
+      pixels.data[index + 3] = Math.round(pixels.data[index + 3] * alpha);
+    }
+    context.putImageData(pixels, x, y);
+    mobileCutout = canvas.toDataURL();
+  }
+  figure.src = mobileCutout;
+  figure.classList.add('mobile-cutout');
+}
+
+artwork.addEventListener('load', prepareMobileFigure);
+mobileLayout.addEventListener('change', prepareMobileFigure);
+prepareMobileFigure();
+
 let audioContext;
 
 function enableVisualizer() {
@@ -107,7 +154,7 @@ function enableVisualizer() {
     punch = Math.max(beat, punch * 0.76);
     flyer.style.setProperty('--hoodie-light', (1 + glow * 1.5).toFixed(3));
     flyer.style.setProperty('--hoodie-red', (1 + glow * 2.0).toFixed(3));
-    flyer.style.setProperty('--mobile-hoodie-red', (1 + glow * 0.55).toFixed(3));
+    flyer.style.setProperty('--mobile-figure-scale', (1 + punch * 0.02).toFixed(3));
     flyer.style.setProperty('--hoodie-halo', (glow * 0.7).toFixed(3));
     flyer.style.setProperty('--figure-scale', (1 + punch * 0.01).toFixed(3));
     flyer.style.setProperty('--text-bounce', (-punch * 1.25).toFixed(2) + 'px');
