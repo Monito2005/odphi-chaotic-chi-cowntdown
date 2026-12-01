@@ -71,7 +71,8 @@ body.tv-off main{background:#fff;animation:tv-shutoff .72s ease-in forwards}
 <audio id="stroll-audio" hidden preload="auto"></audio>
 <script>
 const music = document.getElementById('stroll-audio');
-music.volume = 0.5;
+const playbackVolume = 0.65;
+music.volume = playbackVolume;
 const flyer = document.querySelector('.flyer');
 const timer = document.getElementById('timer');
 let audioContext;
@@ -91,7 +92,14 @@ function enableVisualizer() {
   analyser.fftSize = 2048;
   analyser.smoothingTimeConstant = 0.55;
   audioContext.createMediaElementSource(music).connect(analyser);
-  analyser.connect(audioContext.destination);
+  if (music.volume === playbackVolume) {
+    analyser.connect(audioContext.destination);
+  } else {
+    const gain = audioContext.createGain();
+    gain.gain.value = playbackVolume;
+    analyser.connect(gain);
+    gain.connect(audioContext.destination);
+  }
 
   const spectrum = new Uint8Array(analyser.frequencyBinCount);
   const hzPerBin = audioContext.sampleRate / analyser.fftSize;
