@@ -121,11 +121,11 @@ function enableVisualizer() {
     punch = Math.max(beat, punch * 0.76);
     flyer.style.setProperty('--hoodie-light', (1 + glow * 1.5).toFixed(3));
     flyer.style.setProperty('--hoodie-red', (1 + glow * 2.0).toFixed(3));
-    flyer.style.setProperty('--mobile-figure-scale', (1 + punch * 0.035).toFixed(3));
+    flyer.style.setProperty('--mobile-figure-scale', (1 + punch * 0.05).toFixed(3));
     flyer.style.setProperty('--mobile-hoodie-light', (1 + glow * 1.5).toFixed(3));
     flyer.style.setProperty('--mobile-hoodie-red', (1 + glow * 2).toFixed(3));
     flyer.style.setProperty('--hoodie-halo', (glow * 0.7).toFixed(3));
-    flyer.style.setProperty('--figure-scale', (1 + punch * 0.01).toFixed(3));
+    flyer.style.setProperty('--figure-scale', (1 + punch * 0.03).toFixed(3));
     flyer.style.setProperty('--text-bounce', (-punch * 1.25).toFixed(2) + 'px');
     timer.style.setProperty('--timer-bounce', (-punch * 0.75).toFixed(2) + 'px');
     requestAnimationFrame(renderBeat);
