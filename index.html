@@ -103,7 +103,27 @@ body.tv-off::after {
   body.tv-off main { animation: none; visibility: hidden; }
   body.tv-off::after { display: none; animation: none; }
 }
-</style></head><body><audio id="stroll-audio" hidden preload="auto"></audio><main><div class="flyer"><img class="flyer-base" alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"><img class="beat-heading" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-caption" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-figure" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><picture><source media="(max-width: 600px)" srcset="mobile-hoodie.png"><img class="beat-figure mobile-beat-figure" alt="" aria-hidden="true" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="1080" height="1350"></picture><div class="hoodie-halo" aria-hidden="true"></div></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:07:00Z');function tick(){let s=Math.max(0,Math.ceil((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
+#easter-egg {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100vw - 2rem);
+  box-sizing: border-box;
+  padding: .65rem .85rem;
+  background: #141014;
+  color: #ffe7ed;
+  border: 1px solid #f43257;
+  box-shadow: 0 0 14px #f4325766;
+  font: 700 .78rem/1.4 monospace;
+  letter-spacing: .04em;
+  text-align: center;
+  pointer-events: none;
+}
+#easter-egg:empty, body.tv-off #easter-egg { display: none; }
+#timer { touch-action: manipulation; }
+</style></head><body><audio id="stroll-audio" hidden preload="auto"></audio><main><div class="flyer"><img class="flyer-base" alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"><img class="beat-heading" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-caption" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-figure" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><picture><source media="(max-width: 600px)" srcset="mobile-hoodie.png"><img class="beat-figure mobile-beat-figure" alt="" aria-hidden="true" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="1080" height="1350"></picture><div class="hoodie-halo" aria-hidden="true"></div></div><div id="timer"></div></main><div id="easter-egg" role="status"></div><script>const deadline=new Date('2026-12-09T02:30:00Z');function tick(){let s=Math.max(0,Math.ceil((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',event=>{if(event.target.closest('#timer'))return;if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
 
 <script>
 const music = document.getElementById('stroll-audio');
@@ -293,4 +313,36 @@ if (tvDelay > 0) {
 } else {
   shutOffTV();
 }
+</script>
+<script>
+const easterEgg = document.getElementById('easter-egg');
+let hideEgg;
+function showEgg(message) {
+  if (Date.now() >= deadline) return;
+  clearTimeout(hideEgg);
+  easterEgg.textContent = message;
+  hideEgg = setTimeout(() => { easterEgg.textContent = ''; }, 3600);
+}
+
+let timerTaps = 0;
+let lastTimerTap = 0;
+document.getElementById('timer').addEventListener('click', () => {
+  const now = performance.now();
+  timerTaps = now - lastTimerTap > 900 ? 1 : timerTaps + 1;
+  lastTimerTap = now;
+  if (timerTaps === 3) {
+    showEgg('SECRET CHANNEL 13  //  SIGNAL FOUND');
+    timerTaps = 0;
+  }
+});
+
+let typed = '';
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.key.length !== 1) return;
+  typed = (typed + event.key.toLowerCase()).slice(-3);
+  if (typed === 'chi') {
+    showEgg('CHAOTIC CHI  //  TRANSMISSION LOCKED');
+    typed = '';
+  }
+});
 </script></body></html>
