@@ -103,7 +103,42 @@ body.tv-off::after {
   body.tv-off main { animation: none; visibility: hidden; }
   body.tv-off::after { display: none; animation: none; }
 }
-</style></head><body><audio id="stroll-audio" hidden preload="auto"></audio><main><div class="flyer"><img class="flyer-base" alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"><img class="beat-heading" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-caption" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-figure" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><picture><source media="(max-width: 600px)" srcset="mobile-hoodie.png"><img class="beat-figure mobile-beat-figure" alt="" aria-hidden="true" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="1080" height="1350"></picture><div class="hoodie-halo" aria-hidden="true"></div></div><div id="timer"></div></main><script>const deadline=new Date('2026-12-09T02:30:00Z');function tick(){let s=Math.max(0,Math.ceil((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
+.final-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+.final-reveal img {
+  grid-area: 1 / 1;
+  width: min(94vw, 900px, 155vh);
+  height: auto;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.final-reveal .reveal-glow { filter: blur(clamp(12px, 3vw, 34px)); }
+body.tv-off .final-reveal { visibility: visible; }
+body.tv-off .reveal-mark { animation: tribal-fade 3s 1.35s ease-out both; }
+body.tv-off .reveal-glow { animation: tribal-glow 3.8s 1.35s ease-out both; }
+@keyframes tribal-fade {
+  0% { opacity: 0; transform: scale(.94); }
+  45% { opacity: .26; }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes tribal-glow {
+  0% { opacity: 0; transform: scale(.95); }
+  68% { opacity: .86; transform: scale(1.035); }
+  100% { opacity: .48; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tv-off .reveal-mark, body.tv-off .reveal-glow { animation: none; }
+  body.tv-off .reveal-mark { opacity: 1; }
+  body.tv-off .reveal-glow { opacity: .48; }
+}
+</style></head><body><audio id="stroll-audio" hidden preload="auto"></audio><main><div class="flyer"><img class="flyer-base" alt="TCU Knights Chaotic Chi BLUU Auditorium" src="flyer.png" width="1080" height="1350"><img class="beat-heading" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-caption" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><img class="beat-figure" alt="" aria-hidden="true" src="flyer.png" width="1080" height="1350"><picture><source media="(max-width: 600px)" srcset="mobile-hoodie.png"><img class="beat-figure mobile-beat-figure" alt="" aria-hidden="true" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="1080" height="1350"></picture><div class="hoodie-halo" aria-hidden="true"></div></div><div id="timer"></div></main><div class="final-reveal"><img class="reveal-glow" alt="" src="tribal-reveal.jpg" width="1680" height="945"><img class="reveal-mark" alt="Omega Delta Phi tribal emblem" src="tribal-reveal.jpg" width="1680" height="945"></div><script>const deadline=new Date('2026-12-09T02:30:00Z');function tick(){let s=Math.max(0,Math.ceil((deadline-Date.now())/1000));document.getElementById('timer').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,100);document.addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});</script>
 
 <script>
 const music = document.getElementById('stroll-audio');
