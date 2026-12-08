@@ -259,21 +259,7 @@ function playlistCycle(first) {
   return [first, ...shuffled];
 }
 
-function firstTrackForVisit() {
-  try {
-    const key = 'countdown-last-opener';
-    const previous = localStorage.getItem(key);
-    const options = remainingTracks.filter(track => track !== previous);
-    const first = previous ? options[Math.floor(Math.random() * options.length)] : opener;
-    localStorage.setItem(key, first);
-    return first;
-  } catch {
-    return opener;
-  }
-}
-
-const visitOpener = firstTrackForVisit();
-let queue = playlistCycle(visitOpener);
+let queue = playlistCycle(opener);
 let lastTrack;
 function startMusic() {
   if (Date.now() < deadline) music.play().catch(() => {});
